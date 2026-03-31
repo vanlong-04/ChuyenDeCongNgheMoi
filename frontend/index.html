@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>DevOps Mini Project</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        input { display: block; margin-bottom: 10px; padding: 5px; width: 300px; }
+        button { padding: 5px 10px; cursor: pointer; }
+        pre { background: #eee; padding: 10px; width: fit-content; }
+        li { margin-bottom: 5px; }
+    </style>
+</head>
+
+<body>
+
+    <h1>DevOps Mini Project</h1>
+
+    <h2>Thông tin sinh viên</h2>
+    <button onclick="loadAbout()">Xem thông tin</button>
+    <pre id="about"></pre>
+
+    <h2>Thêm Sinh viên</h2>
+    <input type="text" id="name" placeholder="Họ và tên">
+    <input type="email" id="email" placeholder="Email">
+    <input type="tel" id="phone" placeholder="Số điện thoại">
+    <input type="text" id="className" placeholder="Lớp">
+    <button onclick="addUser()">Thêm sinh viên</button>
+
+    <h2>Danh sách Sinh viên</h2>
+    <button onclick="loadUsers()">Tải danh sách</button>
+
+    <ul id="users"></ul>
+
+    <script>
+        const API_URL = "http://localhost:3000";
+
+        function loadAbout() {
+            fetch(`${API_URL}/about`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("about").innerText =
+                        JSON.stringify(data, null, 2)
+                })
+                .catch(err => alert("Lỗi khi tải thông tin: " + err));
+        }
+
+        function loadUsers() {
+            fetch(`${API_URL}/students`)
+                .then(res => res.json())
+                .then(data => {
+                    let list = ""
+                    data.forEach(u => {
+                        list += `<li><b>${u.name}</b> (${u.email} | ${u.phone} | ${u.class})</li>`
+                    })
+                    document.getElementById("users").innerHTML = list
+                })
+                .catch(err => alert("Lỗi khi tải danh sách: " + err));
+        }
+
+        function addUser() {
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let phone = document.getElementById("phone").value;
+            let className = document.getElementById("className").value;
+
+            fetch(`${API_URL}/students`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, email, phone, className })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert("Đã thêm sinh viên thành công!");
+                    loadUsers();
+                })
+                .catch(err => alert("Lỗi khi thêm mới: " + err));
+        }
+    </script>
+</body>
+</html>
